@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Segway Mobility</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --segway-dark: #10141c;
+      --segway-accent: #007aff;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --mod-bg: #0c1220;
+      --mod-card: #151f33;
+      --mod-line: #263554;
+      --mod-text: #f3f6fc;
+      --mod-muted: #94a3b8;
+      --mod-cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    /* Segway Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--segway-dark);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .brand-secret {
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      font-size: 1.05rem;
+      user-select: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .brand-secret:active {
+      transform: scale(0.96);
+      opacity: 0.85;
+    }
+
+    .conn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Normale Segway-Startseite */
+    .hero-card {
+      background: linear-gradient(160deg, #161c28 0%, #242e42 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(16, 20, 28, 0.12);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .scooter-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .scooter-sub {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .battery-badge {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .metric-box small {
+      display: block;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .metric-box strong {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .seg-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .seg-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label strong {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .setting-label span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .seg-btn-primary {
+      width: 100%;
+      background: var(--segway-accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn-soft {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-select {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .ios-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    /* Ausklappbares Mod-Menü */
+    .mod-drawer {
+      display: none;
+      background: var(--mod-bg);
+      color: var(--mod-text);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      animation: slideDown 0.22s ease;
+    }
+
+    .mod-drawer.open {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mod-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--mod-line);
+    }
+
+    .mod-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--mod-cyan);
+      margin: 0;
+    }
+
+    .mod-close {
+      background: var(--mod-card);
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .police-hero {
+      width: 100%;
+      background: linear-gradient(135deg, #e11d48 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+    }
+
+    .police-hero:active {
+      transform: scale(0.98);
+    }
+
+    .realtime-banner {
+      background: var(--mod-card);
+      border: 1px solid var(--mod-line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rt-speed {
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--mod-cyan);
+      line-height: 1.05;
+    }
+
+    .rt-speed span {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--mod-muted);
+    }
+
+    .mod-card {
+      background: var(--mod-card);
+      border: 1px solid var(--mod-line);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .mod-card h4 {
+      margin: 0 0 10px 0;
+      font-size: 0.88rem;
+      color: var(--mod-cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mod-card label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--mod-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .mod-card select,
+    .mod-card input {
+      width: 100%;
+      background: #0b111e;
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .mod-card select:focus,
+    .mod-card input:focus {
+      border-color: var(--mod-cyan);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mini-stat {
+      background: #0b111e;
+      border: 1px solid var(--mod-line);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    .mini-stat small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--mod-muted);
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 0.94rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .preset-btn {
+      background: #0b111e;
+      border: 1px solid var(--mod-line);
+      color: var(--mod-text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--mod-cyan);
+    }
+
+    .preset-btn span {
+      font-size: 0.72rem;
+      color: var(--mod-muted);
+    }
+
+    .mod-btn-go {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mod-btn-cyan {
+      width: 100%;
+      background: var(--mod-cyan);
+      color: #061322;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mod-btn-dark {
+      width: 100%;
+      background: #0b111e;
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mod-log {
+      background: #060911;
+      border: 1px solid var(--mod-line);
+      border-radius: 10px;
+      padding: 9px;
+      height: 140px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.73rem;
+      color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OBEN: 3x AUF "SEGWAY" KLICKEN FÜR DAS MOD-MENÜ -->
+  <header class="topbar">
+    <div class="brand-secret" id="secretBrand" onclick="handleSecretTap()">SEGWAY</div>
+    <div class="conn-chip" onclick="connectScooter()">
+      <span class="status-dot" id="connDot"></span>
+      <span id="connText">Verbinden</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- AUSKLAPPBARES MOD-MENÜ (STANDARDMÄSSIG VERSTECKT) -->
+    <section class="mod-drawer" id="modDrawer">
+      <div class="mod-header">
+        <h2 class="mod-title">⚙️ MOD-MENÜ AKTIV</h2>
+        <button class="mod-close" onclick="toggleModDrawer(false)">✕ Schließen</button>
+      </div>
+
+      <!-- 1-TAP POLICE / STEALTH MODE -->
+      <button class="police-hero" onclick="triggerPoliceMode()">
+        🚨 POLICE / STEALTH MODE (Sofort Original-SN &amp; 20 km/h DE)
+      </button>
+
+      <!-- REALTIME SPEED & LIVE-POLLING -->
+      <div class="realtime-banner">
+        <div>
+          <div style="font-size:0.72rem; color:var(--mod-muted); font-weight:700;">REALTIME SPEED</div>
+          <div class="rt-speed"><span id="rtSpeedVal" style="font-size:2rem; color:var(--mod-cyan);">0.0</span> <span>km/h</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; min-width:140px;">
+          <button class="mod-btn-cyan" onclick="toggleAutoPoll()" id="btnAutoPoll">▶️ Live-Stream Start</button>
+          <button class="mod-btn-dark" onclick="pollTelemetry(false)">🔄 Einmal lesen</button>
+        </div>
+      </div>
+
+      <!-- LIVE-TELEMETRIE -->
+      <div class="mod-card">
+        <h4><span>📊 Live-Telemetrie</span><span id="rtSnBadge" style="font-size:0.74rem; color:var(--mod-muted); font-family:monospace;">SN: ---</span></h4>
+        <div class="grid-3">
+          <div class="mini-stat"><small>Spannung</small><strong id="rtVolt">--- V</strong></div>
+          <div class="mini-stat"><small>ESC Temp.</small><strong id="rtTemp">--- °C</strong></div>
+          <div class="mini-stat"><small>Firmware</small><strong id="rtFw">---</strong></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:0;">
+          <div class="mini-stat"><small>Fehlercode</small><strong id="rtErr">0 (OK)</strong></div>
+          <div class="mini-stat"><small>Speed-Limit</small><strong id="rtLimitBadge">45 km/h</strong></div>
+          <div class="mini-stat"><small>Backup-Status</small><strong id="rtBackupState">Bereit</strong></div>
+        </div>
+      </div>
+
+      <!-- REGION CHANGE & SERIENNUMMER -->
+      <div class="mod-card">
+        <h4><span>🌍 Modell &amp; Region Change</span></h4>
+        <label>Scooter-Modell</label>
+        <select id="modelSelect" onchange="onModelChange()">
+          <optgroup label="Segway-Ninebot MAX Serie">
+            <option value="g30" selected>Ninebot MAX G30 / G30D / G30E / G30LP</option>
+          </optgroup>
+          <optgroup label="Segway-Ninebot F &amp; D Serie">
+            <option value="f40">Ninebot F40 / F40D / F40E</option>
+            <option value="f30">Ninebot F30 / F30D / F30E</option>
+            <option value="f25">Ninebot F20 / F25 / F25D</option>
+            <option value="d38">Ninebot D38 / D38D / D38E</option>
+            <option value="d28">Ninebot D28 / D28D / D28E</option>
+            <option value="d18">Ninebot D18 / D18D / D18E</option>
+          </optgroup>
+          <optgroup label="Segway-Ninebot E &amp; ES Serie">
+            <option value="e45">Ninebot E45 / E45D / E45E</option>
+            <option value="e25">Ninebot E25 / E25D / E25E</option>
+            <option value="e22">Ninebot E22 / E22D / E22E</option>
+            <option value="es4">Ninebot ES1 / ES2 / ES4</option>
+          </optgroup>
+          <optgroup label="Xiaomi (Unverschlüsselte BLE-Versionen)">
+            <option value="mi_pro2">Xiaomi Mi Scooter Pro 2</option>
+            <option value="mi_1s">Xiaomi Mi Scooter 1S / Mi 3</option>
+            <option value="mi_m365">Xiaomi M365 Classic / Pro 1</option>
+          </optgroup>
+        </select>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="preset-btn" onclick="applyRegionPreset('magic')">
+            <strong>🚀 Magic / US-Speed</strong>
+            <span>Offen bis 45 km/h</span>
+          </button>
+          <button class="preset-btn" onclick="applyRegionPreset('global')">
+            <strong>🌍 Global / EU-25</strong>
+            <span>25 km/h + Cruise</span>
+          </button>
+          <button class="preset-btn" onclick="applyRegionPreset('de')">
+            <strong>🇩🇪 Deutschland (20 km/h)</strong>
+            <span>StVO-Limit + konstantes Licht</span>
+          </button>
+          <button class="preset-btn" onclick="restoreBackupSn()">
+            <strong>💾 Original-Backup laden</strong>
+            <span>Gespeicherte Werks-SN</span>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Seriennummer (14 Zeichen)</label>
+            <input type="text" id="serialInput" maxlength="14" value="N4GSD1111C0001" style="font-family:monospace; font-weight:700;" />
+          </div>
+          <div>
+            <label>Original-DE Backup SN</label>
+            <input type="text" id="backupSerialInput" maxlength="14" placeholder="Auto-Backup beim Verbinden" onchange="saveBackupManual()" style="font-family:monospace;" />
+          </div>
+        </div>
+
+        <button class="mod-btn-go" onclick="writeSerialAndUnlock()">⚡ Seriennummer schreiben &amp; Freischalten</button>
+      </div>
+
+      <!-- ZUSATZ-TUNING & LOG -->
+      <div class="mod-card">
+        <h4><span>🎛️ Speed-Limit &amp; Parameter</span></h4>
+        <div class="grid-2">
+          <div>
+            <label>Max. Speed-Limit (km/h, bis 45+)</label>
+            <input type="number" id="speedLimitInput" value="45" min="6" max="65" onchange="syncNormalUi()" />
+          </div>
+          <div>
+            <label>Tempomat (Cruise)</label>
+            <select id="cruiseSelect" onchange="syncNormalUi()">
+              <option value="1" selected>Aktiviert</option>
+              <option value="0">Deaktiviert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Rücklicht-Modus</label>
+            <select id="tailLightSelect" onchange="syncNormalUi()">
+              <option value="2" selected>Dauerhaft (wie DE)</option>
+              <option value="0">Standard</option>
+              <option value="1">US-Blinken beim Bremsen</option>
+            </select>
+          </div>
+          <div>
+            <label>KERS / Rekuperation</label>
+            <select id="kersSelect" onchange="syncNormalUi()">
+              <option value="0" selected>Aus / Minimal</option>
+              <option value="1">Mittel</option>
+              <option value="2">Stark</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="mod-btn-cyan" onclick="applyExtraSettings()">✅ Parameter senden</button>
+          <button class="mod-btn-dark" onclick="rebootScooter()">🔄 ESC Soft-Reboot</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="mod-btn-dark" onclick="lockScooter(true)">🔒 Lock</button>
+          <button class="mod-btn-dark" onclick="lockScooter(false)">🔓 Unlock</button>
+        </div>
+
+        <label>BLE Protokoll-Log</label>
+        <div class="mod-log" id="logBox">Bereit für BLE-Verbindung...<br></div>
+      </div>
+    </section>
+
+    <!-- NORMALE SEGWAY-HAUPTOBERFLÄCHE -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <h1 class="scooter-title" id="uiModelName">Ninebot MAX G30 / G30D / G30E</h1>
+          <div class="scooter-sub" id="uiSubStatus">Bereit zur Verbindung • Standard-Modus</div>
+        </div>
+        <div class="battery-badge" id="uiBatteryBadge">Akku --%</div>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-box">
+          <small>Geschwindigkeitslimit</small>
+          <strong id="uiSpeedLimit">45 km/h</strong>
+        </div>
+        <div class="metric-box">
+          <small>Spannung</small>
+          <strong id="uiVolt">-- V</strong>
+        </div>
+        <div class="metric-box">
+          <small>Status</small>
+          <strong id="uiErrText">Normal</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="seg-card">
+      <h3>Fahrzeug-Einstellungen</h3>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Tempomat (Cruise Control)</strong>
+          <span>Konstante Geschwindigkeit automatisch halten</span>
+        </div>
+        <select class="pill-select" id="normCruiseSelect" onchange="syncFromNormal()">
+          <option value="1" selected>An</option>
+          <option value="0">Aus</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Energierückgewinnung (KERS)</strong>
+          <span>Bremsenergie beim Rollen zurückgewinnen</span>
+        </div>
+        <select class="pill-select" id="normKersSelect" onchange="syncFromNormal()">
+          <option value="0" selected>Schwach</option>
+          <option value="1">Mittel</option>
+          <option value="2">Stark</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <strong>Rücklicht-Verhalten</strong>
+          <span>Lichtverhalten beim Bremsen &amp; Fahren</span>
+        </div>
+        <select class="pill-select" id="normTailSelect" onchange="syncFromNormal()">
+          <option value="2" selected>Konstant</option>
+          <option value="0">Standard</option>
+          <option value="1">Blinkend</option>
+        </select>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="seg-btn-primary" onclick="applyExtraSettings()">Einstellungen übernehmen</button>
+      </div>
+
+      <div class="ios-hint">
+        Hinweis: Auf dem iPhone diese Datei in <b>Bluefy</b> oder <b>WebBLE</b> öffnen (Safari unterstützt kein Web Bluetooth). Auf Android/PC direkt in Chrome oder Edge nutzbar.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_TX_CHAR = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_RX_CHAR = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    const MODELS = {
+      g30: { name: "Ninebot MAX G30 / G30D / G30E", proto: "ninebot", magicSn: "N4GSD1111C0001", globalSn: "N4GEA2001C0001", deSn: "N4GDA2001C0001" },
+      f40: { name: "Ninebot F40 / F40D / F40E", proto: "ninebot", magicSn: "N5GSD2101C0001", globalSn: "N5GEA2101C0001", deSn: "N5GDA2101C0001" },
+      f30: { name: "Ninebot F30 / F30D / F30E", proto: "ninebot", magicSn: "N5FSD2101C0001", globalSn: "N5FEA2101C0001", deSn: "N5FDA2101C0001" },
+      f25: { name: "Ninebot F20 / F25 / F25D", proto: "ninebot", magicSn: "N5ESD2101C0001", globalSn: "N5EEA2101C0001", deSn: "N5EDA2101C0001" },
+      d38: { name: "Ninebot D38 / D38D / D38E", proto: "ninebot", magicSn: "N6GSD2201C0001", globalSn: "N6GEA2201C0001", deSn: "N6GDA2201C0001" },
+      d28: { name: "Ninebot D28 / D28D / D28E", proto: "ninebot", magicSn: "N6FSD2201C0001", globalSn: "N6FEA2201C0001", deSn: "N6FDA2201C0001" },
+      d18: { name: "Ninebot D18 / D18D / D18E", proto: "ninebot", magicSn: "N6ESD2201C0001", globalSn: "N6EEA2201C0001", deSn: "N6EDA2201C0001" },
+      e45: { name: "Ninebot E45 / E45D / E45E", proto: "ninebot", magicSn: "N2GSD2001C0001", globalSn: "N2GEA2001C0001", deSn: "N2GDA2001C0001" },
+      e25: { name: "Ninebot E25 / E25D / E25E", proto: "ninebot", magicSn: "N2FSD2001C0001", globalSn: "N2FEA2001C0001", deSn: "N2FDA2001C0001" },
+      e22: { name: "Ninebot E22 / E22D / E22E", proto: "ninebot", magicSn: "N2ESD2001C0001", globalSn: "N2EEA2001C0001", deSn: "N2EDA2001C0001" },
+      es4: { name: "Ninebot ES1 / ES2 / ES4", proto: "ninebot", magicSn: "N2GSD1801C0001", globalSn: "N2GEA1801C0001", deSn: "N2GDA1801C0001" },
+      mi_pro2: { name: "Xiaomi Mi Pro 2", proto: "xiaomi", magicSn: "25701/00000001", globalSn: "25700/00000001", deSn: "25702/00000001" },
+      mi_1s: { name: "Xiaomi Mi 1S / Mi 3", proto: "xiaomi", magicSn: "25699/00000001", globalSn: "25698/00000001", deSn: "25703/00000001" },
+      mi_m365: { name: "Xiaomi M365 Classic / Pro 1", proto: "xiaomi", magicSn: "13678/00000001", globalSn: "13678/00000001", deSn: "13678/00000001" }
+    };
+
+    let tapTimestamps = [];
+    let bleDevice = null;
+    let txChar = null;
+    let rxChar = null;
+    let autoPollTimer = null;
+    let pendingResolvers = {};
+
+    // Geheimer 3-fach Klick auf "SEGWAY" oben links
+    function handleSecretTap() {
+      const now = Date.now();
+      tapTimestamps = tapTimestamps.filter(t => now - t < 750);
+      tapTimestamps.push(now);
+
+      const brand = document.getElementById("secretBrand");
+      brand.style.opacity = "0.55";
+      setTimeout(() => { brand.style.opacity = "1"; }, 90);
+
+      if (tapTimestamps.length >= 3) {
+        tapTimestamps = [];
+        const drawer = document.getElementById("modDrawer");
+        toggleModDrawer(!drawer.classList.contains("open"));
+      }
+    }
+
+    function toggleModDrawer(forceOpen) {
+      const drawer = document.getElementById("modDrawer");
+      const open = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+    }
+
+    function syncNormalUi() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const limit = document.getElementById("speedLimitInput").value || 45;
+      const cruise = document.getElementById("cruiseSelect").value;
+      const kers = document.getElementById("kersSelect").value;
+      const tail = document.getElementById("tailLightSelect").value;
+
+      document.getElementById("uiModelName").textContent = m.name;
+      document.getElementById("uiSpeedLimit").textContent = `${limit} km/h`;
+      document.getElementById("rtLimitBadge").textContent = `${limit} km/h`;
+      document.getElementById("normCruiseSelect").value = cruise;
+      document.getElementById("normKersSelect").value = kers;
+      document.getElementById("normTailSelect").value = tail;
+    }
+
+    function syncFromNormal() {
+      document.getElementById("cruiseSelect").value = document.getElementById("normCruiseSelect").value;
+      document.getElementById("kersSelect").value = document.getElementById("normKersSelect").value;
+      document.getElementById("tailLightSelect").value = document.getElementById("normTailSelect").value;
+    }
+
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString("de-DE");
+      box.innerHTML += `[${time}] ${msg}<br>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function onModelChange() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      document.getElementById("serialInput").value = m.magicSn;
+      loadSavedBackup();
+      syncNormalUi();
+    }
+
+    function applyRegionPreset(type) {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      if (type === "magic") {
+        document.getElementById("serialInput").value = m.magicSn;
+        document.getElementById("speedLimitInput").value = 45;
+        document.getElementById("cruiseSelect").value = "1";
+      } else if (type === "global") {
+        document.getElementById("serialInput").value = m.globalSn;
+        document.getElementById("speedLimitInput").value = 25;
+      } else if (type === "de") {
+        document.getElementById("serialInput").value = m.deSn;
+        document.getElementById("speedLimitInput").value = 20;
+        document.getElementById("cruiseSelect").value = "0";
+        document.getElementById("tailLightSelect").value = "2";
+      }
+      syncNormalUi();
+      log(`Preset gewählt: <b>${type.toUpperCase()}</b> (${document.getElementById("serialInput").value})`);
+    }
+
+    function saveBackupManual() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const val = document.getElementById("backupSerialInput").value.trim();
+      if (val.length === 14) {
+        localStorage.setItem(`sn_backup_${modelKey}`, val);
+        document.getElementById("rtBackupState").textContent = "Gesichert";
+        log(`💾 Backup-SN gespeichert: <b>${val}</b>`);
+      }
+    }
+
+    function loadSavedBackup() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const saved = localStorage.getItem(`sn_backup_${modelKey}`) || "";
+      document.getElementById("backupSerialInput").value = saved;
+      document.getElementById("rtBackupState").textContent = saved.length === 14 ? "Gesichert" : "Auto";
+    }
+
+    function restoreBackupSn() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const m = MODELS[modelKey];
+      const backup = (document.getElementById("backupSerialInput").value.trim() || localStorage.getItem(`sn_backup_${modelKey}`) || "");
+      if (backup.length === 14) {
+        document.getElementById("serialInput").value = backup;
+        document.getElementById("speedLimitInput").value = 20;
+        syncNormalUi();
+        log(`Original-Backup geladen: <b>${backup}</b>`);
+      } else {
+        applyRegionPreset("de");
+        log("⚠️ Kein Backup vorhanden – DE-Standard-SN geladen.");
+      }
+    }
+
+    function buildPacket(proto, src, dst, cmd, reg, payloadBytes) {
+      const header = proto === "xiaomi" ? [0x55, 0xAA] : [0x5A, 0xA5];
+      const len = payloadBytes.length;
+      const body = [len, src, dst, cmd, reg, ...payloadBytes];
+
+      let sum = 0;
+      for (let i = 0; i < body.length; i++) sum += body[i];
+      const crc = (~sum) & 0xFFFF;
+      return new Uint8Array([...header, ...body, crc & 0xFF, (crc >> 8) & 0xFF]);
+    }
+
+    async function sendPacket(packet, waitReg = null, timeoutMs = 900) {
+      if (!txChar) {
+        log("⚠️ Nicht per BLE verbunden!");
+        return null;
+      }
+      const hex = Array.from(packet).map(b => b.toString(16).padStart(2, "0")).join(" ");
+      log(`TX → <code>${hex}</code>`);
+
+      let promise = null;
+      if (waitReg !== null) {
+        promise = new Promise(resolve => {
+          const timer = setTimeout(() => {
+            delete pendingResolvers[waitReg];
+            resolve(null);
+          }, timeoutMs);
+          pendingResolvers[waitReg] = (data) => {
+            clearTimeout(timer);
+            resolve(data);
+          };
+        });
+      }
+
+      for (let i = 0; i < packet.length; i += 20) {
+        const chunk = packet.slice(i, i + 20);
+        if (txChar.properties.writeWithoutResponse) {
+          await txChar.writeValueWithoutResponse(chunk);
+        } else {
+          await txChar.writeValue(chunk);
+        }
+      }
+
+      return promise;
+    }
+
+    function handleBleNotification(event) {
+      const bytes = new Uint8Array(event.target.value.buffer);
+      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join(" ");
+      log(`RX ← <code>${hex}</code>`);
+
+      if (bytes.length >= 9 && ((bytes[0] === 0x5A && bytes[1] === 0xA5) || (bytes[0] === 0x55 && bytes[1] === 0xAA))) {
+        const len = bytes[2];
+        const reg = bytes[6];
+        const payload = bytes.slice(7, 7 + len);
+        if (pendingResolvers[reg]) {
+          const fn = pendingResolvers[reg];
+          delete pendingResolvers[reg];
+          fn(payload);
+        }
+      }
+    }
+
+    async function connectScooter() {
+      if (!navigator.bluetooth) {
+        alert("Kein Web Bluetooth verfügbar. Öffne diese Datei auf dem iPhone in Bluefy oder WebBLE (oder auf Android/PC in Chrome/Edge).");
+        return;
+      }
+
+      try {
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          log("Bereits verbunden.");
+          await pollTelemetry(true);
+          return;
+        }
+
+        log("Suche BLE-Scooter...");
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [
+            { namePrefix: "NB" },
+            { namePrefix: "Ninebot" },
+            { namePrefix: "MIScooter" },
+            { namePrefix: "Mi Electric" },
+            { services: [NUS_SERVICE] }
+          ],
+          optionalServices: [NUS_SERVICE]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          document.getElementById("connDot").classList.remove("online");
+          document.getElementById("connText").textContent = "Verbinden";
+          document.getElementById("uiSubStatus").textContent = "Verbindung getrennt";
+          log("🔌 Verbindung getrennt.");
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        txChar = await service.getCharacteristic(NUS_TX_CHAR);
+        rxChar = await service.getCharacteristic(NUS_RX_CHAR);
+
+        await rxChar.startNotifications();
+        rxChar.addEventListener("characteristicvaluechanged", handleBleNotification);
+
+        document.getElementById("connDot").classList.add("online");
+        document.getElementById("connText").textContent = bleDevice.name || "Verbunden";
+        document.getElementById("uiSubStatus").textContent = `Verbunden mit ${bleDevice.name || "Scooter"}`;
+        log(`✅ Verbunden mit <b>${bleDevice.name || "Scooter"}</b>`);
+
+        await pollTelemetry(true);
+      } catch (err) {
+        log(`❌ Fehler: ${err.message}`);
+      }
+    }
+
+    async function pollTelemetry(autoSaveFirstSn = false) {
+      if (!txChar) return;
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+
+      const snBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0x10, [0x0E]), 0x10);
+      if (snBytes && snBytes.length >= 14) {
+        const snStr = new TextDecoder().decode(snBytes.slice(0, 14));
+        document.getElementById("rtSnBadge").textContent = `SN: ${snStr}`;
+        const modelKey = document.getElementById("modelSelect").value;
+        if (autoSaveFirstSn && !localStorage.getItem(`sn_backup_${modelKey}`)) {
+          localStorage.setItem(`sn_backup_${modelKey}`, snStr);
+          document.getElementById("backupSerialInput").value = snStr;
+          document.getElementById("rtBackupState").textContent = "Gesichert";
+          log(`💾 Original-SN gesichert: <b>${snStr}</b>`);
+        }
+      }
+
+      const fwBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0x1A, [0x02]), 0x1A);
+      if (fwBytes && fwBytes.length >= 2) {
+        document.getElementById("rtFw").textContent = `DRV ${fwBytes[1]}.${fwBytes[0].toString(16).padStart(2, "0")}`;
+      }
+
+      const statBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0xB0, [0x20]), 0xB0);
+      if (statBytes && statBytes.length >= 26) {
+        const view = new DataView(statBytes.buffer, statBytes.byteOffset, statBytes.byteLength);
+        const errCode = view.getUint16(0, true);
+        const speedKmh = (view.getInt16(10, true) / 1000).toFixed(1);
+        const tempC = (view.getInt16(22, true) / 10).toFixed(1);
+        const volt = view.getUint16(24, true) / 100;
+
+        document.getElementById("rtSpeedVal").textContent = speedKmh;
+        document.getElementById("rtTemp").textContent = `${tempC} °C`;
+        document.getElementById("rtVolt").textContent = `${volt.toFixed(1)} V`;
+        document.getElementById("uiVolt").textContent = `${volt.toFixed(1)} V`;
+
+        const estPct = Math.max(0, Math.min(100, Math.round(((volt - 31.0) / 11.0) * 100)));
+        document.getElementById("uiBatteryBadge").textContent = `Akku ~${estPct}%`;
+
+        const errText = errCode === 0 ? "0 (OK)" : `Err ${errCode}`;
+        document.getElementById("rtErr").textContent = errText;
+        document.getElementById("uiErrText").textContent = errCode === 0 ? "Normal" : `Code ${errCode}`;
+      }
+    }
+
+    async function writeSerialAndUnlock() {
+      const sn = document.getElementById("serialInput").value.trim();
+      if (sn.length !== 14) {
+        alert("Seriennummer muss exakt 14 Zeichen lang sein!");
+        return;
+      }
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+      const maxSpeed = Math.min(65, Math.max(6, parseInt(document.getElementById("speedLimitInput").value) || 45));
+
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x70, [0x01, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x10, Array.from(new TextEncoder().encode(sn))), 0x10);
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [maxSpeed, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0xF2, [maxSpeed, 0x00]));
+
+      log(`⚡ SN <b>${sn}</b> & Limit <b>${maxSpeed} km/h</b> geschrieben!`);
+      await applyExtraSettings();
+      await rebootScooter();
+    }
+
+    async function applyExtraSettings() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+
+      const cruise = parseInt(document.getElementById("cruiseSelect").value);
+      const tailLight = parseInt(document.getElementById("tailLightSelect").value);
+      const kers = parseInt(document.getElementById("kersSelect").value);
+      const maxSpeed = Math.min(65, Math.max(6, parseInt(document.getElementById("speedLimitInput").value) || 45));
+
+      syncNormalUi();
+
+      if (!txChar) {
+        log("ℹ️ Lokale UI aktualisiert (noch nicht per BLE verbunden).");
+        return;
+      }
+
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7C, [cruise, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7D, [tailLight, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7B, [kers, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [maxSpeed, 0x00]));
+
+      log(`✅ Settings angewendet (Limit ${maxSpeed} km/h).`);
+    }
+
+    async function triggerPoliceMode() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const m = MODELS[modelKey];
+      const backup = (document.getElementById("backupSerialInput").value.trim() || localStorage.getItem(`sn_backup_${modelKey}`) || m.deSn);
+
+      document.getElementById("serialInput").value = backup;
+      document.getElementById("speedLimitInput").value = 20;
+      document.getElementById("cruiseSelect").value = "0";
+      document.getElementById("tailLightSelect").value = "2";
+      syncNormalUi();
+
+      log(`🚨 <b>POLICE / STEALTH MODE:</b> Stelle <b>${backup}</b> + 20 km/h DE her...`);
+
+      if (!txChar) {
+        alert("Nicht per BLE verbunden! Werte wurden auf 20 km/h DE gesetzt – verbinde dich für die Live-Übertragung.");
+        return;
+      }
+
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x10, Array.from(new TextEncoder().encode(backup))));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [20, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0xF2, [20, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7C, [0x00, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7D, [0x02, 0x00]));
+      await rebootScooter();
+
+      log(`✅ <b>FERTIG! Scooter läuft wieder auf 20 km/h DE.</b>`);
+    }
+
+    async function rebootScooter() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      await sendPacket(buildPacket(m.proto, src, 0x20, 0x03, 0x78, [0x01, 0x00]));
+      log("🔄 Soft-Reboot gesendet.");
+    }
+
+    async function lockScooter(lock) {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      await sendPacket(buildPacket(m.proto, src, 0x20, 0x03, lock ? 0x70 : 0x71, [0x01, 0x00]));
+      log(lock ? "🔒 Lock gesendet." : "🔓 Unlock gesendet.");
+    }
+
+    function toggleAutoPoll() {
+      const btn = document.getElementById("btnAutoPoll");
+      if (autoPollTimer) {
+        clearInterval(autoPollTimer);
+        autoPollTimer = null;
+        btn.textContent = "▶️ Live-Stream Start";
+      } else {
+        autoPollTimer = setInterval(() => pollTelemetry(false), 1200);
+        btn.textContent = "⏸️ Stream Stop";
+      }
+    }
+
+    onModelChange();
+  </script>
+</body>
+</html>
