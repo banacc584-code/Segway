@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Segway Mobility</title>
+  <style>
+    :root {
+      --bg-top: #cfe2f7;
+      --bg-mid: #e9f1fa;
+      --bg-page: #f2f4f7;
+      --card: #ffffff;
+      --ink: #171b22;
+      --muted: #7a828e;
+      --line: #e6eaef;
+      --blue: #1677ff;
+      --blue-soft: #dcebff;
+      --dark-pill: #232834;
+      --green: #22c55e;
+      --mod-bg: #0c1220;
+      --mod-card: #151f33;
+      --mod-line: #273756;
+      --mod-text: #f3f6fc;
+      --mod-muted: #94a3b8;
+      --mod-cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--bg-page);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Oberer Hero-Bereich wie im Screenshot */
+    .hero-zone {
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 68%, var(--bg-page) 100%);
+      padding: 14px 18px 8px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .watermark-segway {
+      position: absolute;
+      left: 50%;
+      top: 132px;
+      transform: translateX(-50%);
+      font-size: 3.1rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: rgba(120, 145, 175, 0.22);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 3;
+    }
+
+    .model-heading {
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 2px 0 6px 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .model-caret {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--ink);
+      transform: translateY(2px);
+    }
+
+    .pct-big {
+      font-size: 2.35rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+    }
+
+    .pct-big span.pct-sign {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    .pct-big span.pct-arrow {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-left: 4px;
+      font-weight: 400;
+    }
+
+    .battery-bar-track {
+      width: 118px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      margin: 8px 0 6px 0;
+      overflow: hidden;
+    }
+
+    .battery-bar-fill {
+      height: 100%;
+      width: 77%;
+      background: linear-gradient(90deg, #1677ff 0%, #38bdf8 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .range-text {
+      font-size: 0.92rem;
+      color: #4b5563;
+      font-weight: 500;
+    }
+
+    .right-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 4px;
+    }
+
+    /* Nachrichtenblase: 1x Klick = Info/Chat, 3x schnell = Mod-Menü */
+    .msg-bubble-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .msg-bubble-btn:active {
+      transform: scale(0.9);
+    }
+
+    .ble-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      position: relative;
+    }
+
+    .ble-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .ble-dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .scooter-stage {
+      height: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      margin-top: -8px;
+    }
+
+    .scooter-stage svg {
+      width: 100%;
+      max-width: 350px;
+      height: 205px;
+      filter: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.14));
+    }
+
+    /* Steuerleiste (Dashboard | Power off Slider | Settings) */
+    .control-strip {
+      background: var(--card);
+      border-radius: 20px;
+      margin: 0 12px 12px 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.45fr 1fr;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .strip-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      padding: 4px;
+    }
+
+    .strip-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f3f5f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2c3444;
+    }
+
+    .strip-col span {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #262c38;
+    }
+
+    .power-slide-pill {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      background: #f0f2f6;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid #e5e8ee;
+    }
+
+    .power-knob {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark-pill);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .power-slide-pill.locked .power-knob {
+      transform: translateX(76px);
+      background: var(--blue);
+    }
+
+    .power-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #2b313e;
+      padding-right: 12px;
+      white-space: nowrap;
+    }
+
+    .power-slide-pill.locked .power-label {
+      padding-right: 0;
+      padding-left: 10px;
+      order: -1;
+    }
+
+    /* Tasks for beginners & Track Records */
+    .section-card {
+      background: var(--card);
+      border-radius: 20px;
+      margin: 0 12px 12px 12px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      position: relative;
+    }
+
+    .tasks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tasks-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dismiss-x {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #eef1f5;
+      color: #9ca3af;
+      border: none;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .task-tile {
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-tile.warm {
+      background: #f5f2ec;
+      color: var(--ink);
+    }
+
+    .task-tile.cool {
+      background: #e8eef6;
+      color: var(--ink);
+    }
+
+    .task-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .task-tile.warm .task-icon-badge {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #fff;
+    }
+
+    .task-tile.cool .task-icon-badge {
+      background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff;
+    }
+
+    .task-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #a7d7c5;
+      color: #fff;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .task-tile span.label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #242933;
+    }
+
+    .track-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .track-row h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .info-sheet {
+      margin-top: 10px;
+      background: #f6f8fb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #374151;
+      display: none;
+    }
+
+    .info-sheet.open {
+      display: block;
+    }
+
+    /* Untere Tab-Leiste wie im Screenshot */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-top: 1px solid #eceff4;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 12px 4px;
+      z-index: 35;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #6b7280;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Geheimes Mod-Menü (öffnet sich nach 3x schnellem Klick auf die Nachrichtenblase) */
+    .mod-panel {
+      display: none;
+      margin: 0 12px 14px 12px;
+      background: var(--mod-bg);
+      color: var(--mod-text);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .mod-panel.open {
+      display: block;
+    }
+
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--mod-line);
+    }
+
+    .mod-top strong {
+      color: var(--mod-cyan);
+      font-size: 0.94rem;
+    }
+
+    .mod-x {
+      background: var(--mod-card);
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .police-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #e11d48 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .rt-card {
+      background: var(--mod-card);
+      border: 1px solid var(--mod-line);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rt-big {
+      font-size: 1.75rem;
+      font-weight: 900;
+      font-family: ui-monospace, monospace;
+      color: var(--mod-cyan);
+    }
+
+    .mod-box {
+      background: var(--mod-card);
+      border: 1px solid var(--mod-line);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .mod-box label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--mod-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .mod-box select,
+    .mod-box input {
+      width: 100%;
+      background: #0b111e;
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 0.86rem;
+      margin-bottom: 9px;
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .stat-mini {
+      background: #0b111e;
+      border: 1px solid var(--mod-line);
+      border-radius: 9px;
+      padding: 7px 8px;
+    }
+
+    .stat-mini small {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--mod-muted);
+    }
+
+    .stat-mini strong {
+      display: block;
+      font-size: 0.88rem;
+      font-family: ui-monospace, monospace;
+      margin-top: 2px;
+    }
+
+    .m-btn-green {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .m-btn-cyan {
+      width: 100%;
+      background: var(--mod-cyan);
+      color: #061322;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .m-btn-dark {
+      width: 100%;
+      background: #0b111e;
+      color: var(--mod-text);
+      border: 1px solid var(--mod-line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .m-log {
+      background: #060911;
+      border: 1px solid var(--mod-line);
+      border-radius: 9px;
+      padding: 8px;
+      height: 115px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- HERO-BEREICH -->
+    <div class="hero-zone">
+      <div class="watermark-segway">SEGWAY</div>
+
+      <div class="top-row">
+        <div>
+          <div class="model-heading" onclick="toggleModPanel()">
+            <span id="heroModelTitle">ZT3 pro</span>
+            <span class="model-caret"></span>
+          </div>
+          <div class="pct-big">
+            <span id="heroPct">77</span><span class="pct-sign">%</span><span class="pct-arrow">&gt;</span>
+          </div>
+          <div class="battery-bar-track">
+            <div class="battery-bar-fill" id="heroBarFill"></div>
+          </div>
+          <div class="range-text" id="heroRange">Range 38 km</div>
+        </div>
+
+        <div class="right-icons">
+          <!-- 1x Klick: Normale Nachricht/Info | 3x schnell: Geheimes Mod-Menü -->
+          <button class="msg-bubble-btn" id="msgBubbleBtn" onclick="handleBubbleClick()" title="Nachrichten">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222731" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              <line x1="8" y1="10" x2="16" y2="10"></line>
+            </svg>
+          </button>
+
+          <button class="ble-icon-btn" onclick="connectScooter()" title="Bluetooth verbinden">
+            <span class="ble-dot" id="bleDot"></span>
+            <svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="#1677ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamische Scooter-Grafik passend zum gewählten Modell -->
+      <div class="scooter-stage" id="scooterStage"></div>
+    </div>
+
+    <!-- GEHEIMES MOD-MENÜ (3x schnell auf die Nachrichtenblase klicken) -->
+    <section class="mod-panel" id="modPanel">
+      <div class="mod-top">
+        <strong>⚙️ MOD-MENÜ (3x Bubble-Trigger)</strong>
+        <button class="mod-x" onclick="toggleModPanel(false)">✕ Schließen</button>
+      </div>
+
+      <button class="police-btn" onclick="triggerPoliceMode()">
+        🚨 POLICE / STEALTH MODE (Sofort Original-SN &amp; 20 km/h DE)
+      </button>
+
+      <!-- Realtime Speed -->
+      <div class="rt-card">
+        <div>
+          <div style="font-size:0.7rem; color:var(--mod-muted); font-weight:700;">REALTIME SPEED</div>
+          <div class="rt-big"><span id="rtSpeed">0.0</span> <span style="font-size:0.8rem; color:var(--mod-muted);">km/h</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px; min-width:128px;">
+          <button class="m-btn-cyan" onclick="toggleAutoPoll()" id="btnAutoPoll">▶️ Live-Speed Start</button>
+          <button class="m-btn-dark" onclick="pollTelemetry(false)">🔄 Einmal lesen</button>
+        </div>
+      </div>
+
+      <!-- Telemetrie -->
+      <div class="mod-box">
+        <div class="g3">
+          <div class="stat-mini"><small>Spannung</small><strong id="rtVolt">--- V</strong></div>
+          <div class="stat-mini"><small>ESC Temp.</small><strong id="rtTemp">--- °C</strong></div>
+          <div class="stat-mini"><small>Firmware</small><strong id="rtFw">---</strong></div>
+        </div>
+        <div class="g3" style="margin-bottom:0;">
+          <div class="stat-mini"><small>Fehlercode</small><strong id="rtErr">0 (OK)</strong></div>
+          <div class="stat-mini"><small>Limit</small><strong id="rtLimit">45 km/h</strong></div>
+          <div class="stat-mini"><small>Backup-SN</small><strong id="rtBackup">Auto</strong></div>
+        </div>
+      </div>
+
+      <!-- Modell & Region Change -->
+      <div class="mod-box">
+        <label>Scooter-Modell (passt auch die Ansicht oben an)</label>
+        <select id="modelSelect" onchange="onModelChange()">
+          <optgroup label="Segway-Ninebot">
+            <option value="zt3">ZT3 Pro (Ansicht)</option>
+            <option value="g30" selected>MAX G30 / G30D / G30E</option>
+            <option value="f40">F40 / F40D / F40E</option>
+            <option value="f30">F30 / F30D / F30E</option>
+            <option value="f25">F20 / F25 / F25D</option>
+            <option value="d38">D38 / D38D / D38E</option>
+            <option value="d28">D28 / D28D / D28E</option>
+            <option value="d18">D18 / D18D / D18E</option>
+            <option value="e45">E45 / E45D / E45E</option>
+            <option value="e25">E25 / E25D / E25E</option>
+            <option value="e22">E22 / E22D / E22E</option>
+            <option value="es4">ES1 / ES2 / ES4</option>
+          </optgroup>
+          <optgroup label="Xiaomi (Unverschlüsselte BLE-Versionen)">
+            <option value="mi_pro2">Xiaomi Mi Pro 2</option>
+            <option value="mi_1s">Xiaomi Mi 1S / Mi 3</option>
+            <option value="mi_m365">Xiaomi M365 Classic / Pro 1</option>
+          </optgroup>
+        </select>
+
+        <div class="g2" style="margin-bottom:8px;">
+          <button class="m-btn-dark" onclick="applyRegionPreset('magic')">🚀 Magic / US (45 km/h)</button>
+          <button class="m-btn-dark" onclick="applyRegionPreset('global')">🌍 Global (25 km/h)</button>
+          <button class="m-btn-dark" onclick="applyRegionPreset('de')">🇩🇪 DE Stock (20 km/h)</button>
+          <button class="m-btn-dark" onclick="restoreBackupSn()">💾 Original-Backup</button>
+        </div>
+
+        <div class="g2">
+          <div>
+            <label>Seriennummer (14 Zeichen)</label>
+            <input type="text" id="serialInput" maxlength="14" value="N4GSD1111C0001" style="font-family:monospace; font-weight:700;" />
+          </div>
+          <div>
+            <label>Original-DE Backup SN</label>
+            <input type="text" id="backupSerialInput" maxlength="14" placeholder="Auto-Backup..." onchange="saveBackupManual()" style="font-family:monospace;" />
+          </div>
+        </div>
+
+        <button class="m-btn-green" onclick="writeSerialAndUnlock()">⚡ Seriennummer schreiben &amp; Freischalten</button>
+      </div>
+
+      <!-- Limit & Settings -->
+      <div class="mod-box">
+        <div class="g2">
+          <div>
+            <label>Speed-Limit (km/h, bis 45+)</label>
+            <input type="number" id="speedLimitInput" value="45" min="6" max="65" onchange="updateHeroDisplay()" />
+          </div>
+          <div>
+            <label>Tempomat (Cruise)</label>
+            <select id="cruiseSelect">
+              <option value="1" selected>Aktiviert</option>
+              <option value="0">Deaktiviert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div>
+            <label>Rücklicht-Modus</label>
+            <select id="tailLightSelect">
+              <option value="2" selected>Dauerhaft (wie DE)</option>
+              <option value="0">Standard</option>
+              <option value="1">US-Blinken</option>
+            </select>
+          </div>
+          <div>
+            <label>KERS / Rekuperation</label>
+            <select id="kersSelect">
+              <option value="0" selected>Aus / Minimal</option>
+              <option value="1">Mittel</option>
+              <option value="2">Stark</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="g2" style="margin-bottom:8px;">
+          <button class="m-btn-cyan" onclick="applyExtraSettings()">✅ Settings senden</button>
+          <button class="m-btn-dark" onclick="rebootScooter()">🔄 ESC Soft-Reboot</button>
+        </div>
+
+        <div class="m-log" id="logBox">Bereit für BLE-Verbindung...<br></div>
+      </div>
+    </section>
+
+    <!-- STEUERLEISTE (Dashboard | Power off | Settings) -->
+    <div class="control-strip">
+      <button class="strip-col" onclick="toggleSheet('sheetDashboard')">
+        <div class="strip-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="12" x2="16" y2="8"></line>
+          </svg>
+        </div>
+        <span>Dashboard</span>
+      </button>
+
+      <div class="power-slide-pill" id="powerPill" onclick="togglePowerLock()">
+        <div class="power-knob">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <span class="power-label" id="powerLabel">Power off &gt;&gt;</span>
+      </div>
+
+      <button class="strip-col" onclick="toggleSheet('sheetSettings')">
+        <div class="strip-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <span>Settings</span>
+      </button>
+    </div>
+
+    <!-- INFO-SHEET FÜR NACHRICHTEN / DASHBOARD / SETTINGS -->
+    <div class="section-card" id="dynamicSheetCard" style="display:none;">
+      <div class="info-sheet open" id="sheetContent"></div>
+    </div>
+
+    <!-- TASKS FOR BEGINNERS -->
+    <div class="section-card" id="tasksCard">
+      <div class="tasks-header">
+        <h2>Tasks for beginners</h2>
+        <button class="dismiss-x" onclick="document.getElementById('tasksCard').style.display='none'">✕</button>
+      </div>
+      <div class="tasks-grid">
+        <button class="task-tile warm" onclick="openTaskInfo('about')">
+          <div class="task-icon-badge">7</div>
+          <span class="label">About Vehicle</span>
+        </button>
+        <button class="task-tile cool" onclick="openTaskInfo('tutorial')">
+          <div class="task-check">✓</div>
+          <div class="task-icon-badge">📘</div>
+          <span class="label">New Rider Tutorial</span>
+        </button>
+      </div>
+      <div class="info-sheet" id="taskInfoBox"></div>
+    </div>
+
+    <!-- TRACK RECORDS -->
+    <div class="section-card">
+      <div class="track-row" onclick="openTaskInfo('records')">
+        <h2>Track Records</h2>
+        <span style="color:#9ca3af; font-size:1.1rem;">&gt;</span>
+      </div>
+      <div class="info-sheet" id="recordsInfoBox"></div>
+    </div>
+
+    <!-- UNTERE TAB-LEISTE -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="setTab(this, 'device')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>Device</span>
+      </button>
+      <button class="nav-btn" onclick="setTab(this, 'moments')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span>Moments</span>
+      </button>
+      <button class="nav-btn" onclick="setTab(this, 'discover')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span>Discover</span>
+      </button>
+      <button class="nav-btn" onclick="setTab(this, 'service')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span>Service</span>
+      </button>
+      <button class="nav-btn" onclick="setTab(this, 'mine')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+          <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+          <path d="M8 15s1.5 2 4 2 4-2 4-2"></path>
+        </svg>
+        <span>Mine</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_TX_CHAR = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_RX_CHAR = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    const MODELS = {
+      zt3: { title: "ZT3 pro", proto: "ninebot", style: "offroad", magicSn: "N7GSD2401C0001", globalSn: "N7GEA2401C0001", deSn: "N7GDA2401C0001" },
+      g30: { title: "MAX G30", proto: "ninebot", style: "max", magicSn: "N4GSD1111C0001", globalSn: "N4GEA2001C0001", deSn: "N4GDA2001C0001" },
+      f40: { title: "F40", proto: "ninebot", style: "commuter", magicSn: "N5GSD2101C0001", globalSn: "N5GEA2101C0001", deSn: "N5GDA2101C0001" },
+      f30: { title: "F30", proto: "ninebot", style: "commuter", magicSn: "N5FSD2101C0001", globalSn: "N5FEA2101C0001", deSn: "N5FDA2101C0001" },
+      f25: { title: "F25", proto: "ninebot", style: "commuter", magicSn: "N5ESD2101C0001", globalSn: "N5EEA2101C0001", deSn: "N5EDA2101C0001" },
+      d38: { title: "D38", proto: "ninebot", style: "commuter", magicSn: "N6GSD2201C0001", globalSn: "N6GEA2201C0001", deSn: "N6GDA2201C0001" },
+      d28: { title: "D28", proto: "ninebot", style: "commuter", magicSn: "N6FSD2201C0001", globalSn: "N6FEA2201C0001", deSn: "N6FDA2201C0001" },
+      d18: { title: "D18", proto: "ninebot", style: "commuter", magicSn: "N6ESD2201C0001", globalSn: "N6EEA2201C0001", deSn: "N6EDA2201C0001" },
+      e45: { title: "E45", proto: "ninebot", style: "slim", magicSn: "N2GSD2001C0001", globalSn: "N2GEA2001C0001", deSn: "N2GDA2001C0001" },
+      e25: { title: "E25", proto: "ninebot", style: "slim", magicSn: "N2FSD2001C0001", globalSn: "N2FEA2001C0001", deSn: "N2FDA2001C0001" },
+      e22: { title: "E22", proto: "ninebot", style: "slim", magicSn: "N2ESD2001C0001", globalSn: "N2EEA2001C0001", deSn: "N2EDA2001C0001" },
+      es4: { title: "ES4", proto: "ninebot", style: "slim", magicSn: "N2GSD1801C0001", globalSn: "N2GEA1801C0001", deSn: "N2GDA1801C0001" },
+      mi_pro2: { title: "Mi Pro 2", proto: "xiaomi", style: "commuter", magicSn: "25701/00000001", globalSn: "25700/00000001", deSn: "25702/00000001" },
+      mi_1s: { title: "Mi 1S", proto: "xiaomi", style: "commuter", magicSn: "25699/00000001", globalSn: "25698/00000001", deSn: "25703/00000001" },
+      mi_m365: { title: "M365", proto: "xiaomi", style: "commuter", magicSn: "13678/00000001", globalSn: "13678/00000001", deSn: "13678/00000001" }
+    };
+
+    let bubbleTaps = [];
+    let bleDevice = null;
+    let txChar = null;
+    let rxChar = null;
+    let autoPollTimer = null;
+    let pendingResolvers = {};
+    let isLocked = false;
+
+    // Zeichnet passend zum ausgewählten Modell eine saubere Vektor-Silhouette im Hero-Bereich
+    function renderScooterGraphic(styleType) {
+      const stage = document.getElementById("scooterStage");
+      const accentColor = styleType === "offroad" ? "#ef4444" : (styleType === "max" ? "#1677ff" : "#374151");
+      const deckShape = styleType === "offroad"
+        ? "M95 142 L225 142 L252 128 L262 135 L230 153 L95 153 Z"
+        : "M92 145 L228 145 L242 139 L246 146 L228 154 L92 154 Z";
+
+      stage.innerHTML = `
+        <svg viewBox="0 0 340 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="175" cy="176" rx="125" ry="9" fill="rgba(30, 58, 95, 0.14)"/>
+          <!-- Hinterrad -->
+          <circle cx="242" cy="153" r="22" stroke="#1e2430" stroke-width="6.5" fill="#11151d"/>
+          <circle cx="242" cy="153" r="10" fill="#374151"/>
+          <!-- Vorderrad -->
+          <circle cx="96" cy="153" r="22" stroke="#1e2430" stroke-width="6.5" fill="#11151d"/>
+          <circle cx="96" cy="153" r="10" fill="#374151"/>
+          <!-- Gabel & Lenkstange -->
+          <path d="M96 153 L86 122 L122 28 L135 22" stroke="#1f2532" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M108 32 L144 20" stroke="#11151d" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Deck & Akzent -->
+          <path d="${deckShape}" fill="#1d2330"/>
+          <rect x="115" y="143" width="95" height="3.5" rx="1.75" fill="${accentColor}"/>
+          <!-- Schutzblech hinten -->
+          <path d="M222 130 Q245 124 264 136" stroke="#1f2532" stroke-width="5" stroke-linecap="round"/>
+          <!-- Frontlicht -->
+          <circle cx="117" cy="36" r="5" fill="#f8fafc" stroke="#1677ff" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    function updateHeroDisplay() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const limit = parseInt(document.getElementById("speedLimitInput").value) || 45;
+      document.getElementById("heroModelTitle").textContent = m.title;
+      document.getElementById("rtLimit").textContent = `${limit} km/h`;
+      renderScooterGraphic(m.style);
+    }
+
+    // Nachrichtenblase: 1x Klick = reguläre Info/Nachricht | 3x schnell (< 750ms) = Mod-Menü
+    function handleBubbleClick() {
+      const now = Date.now();
+      bubbleTaps = bubbleTaps.filter(t => now - t < 750);
+      bubbleTaps.push(now);
+
+      if (bubbleTaps.length >= 3) {
+        bubbleTaps = [];
+        toggleModPanel(true);
+        return;
+      }
+
+      showSheet(
+        "<b>Nachrichten</b><br>Keine neuen Systemmeldungen. (Hinweis: Für iPhone diese Datei in <b>Bluefy</b> oder <b>WebBLE</b> öffnen.)"
+      );
+    }
+
+    function toggleModPanel(forceOpen) {
+      const panel = document.getElementById("modPanel");
+      const open = typeof forceOpen === "boolean" ? forceOpen : !panel.classList.contains("open");
+      panel.classList.toggle("open", open);
+    }
+
+    function showSheet(html) {
+      const card = document.getElementById("dynamicSheetCard");
+      const box = document.getElementById("sheetContent");
+      card.style.display = "block";
+      box.innerHTML = html;
+    }
+
+    function toggleSheet(type) {
+      const limit = document.getElementById("speedLimitInput").value || 45;
+      if (type === "sheetDashboard") {
+        showSheet(`<b>Dashboard</b><br>Aktives Limit: <b>${limit} km/h</b> • Tempomat: <b>${document.getElementById("cruiseSelect").value === "1" ? "An" : "Aus"}</b> • KERS: <b>Stufe ${document.getElementById("kersSelect").value}</b>`);
+      } else {
+        showSheet(`<b>Settings</b><br>Rücklicht-Modus: <b>${document.getElementById("tailLightSelect").options[document.getElementById("tailLightSelect").selectedIndex].text}</b> • Bluetooth-Status: <b>${bleDevice && bleDevice.gatt && bleDevice.gatt.connected ? "Verbunden" : "Getrennt"}</b>`);
+      }
+    }
+
+    function openTaskInfo(kind) {
+      if (kind === "about") {
+        const box = document.getElementById("taskInfoBox");
+        box.classList.toggle("open");
+        const m = MODELS[document.getElementById("modelSelect").value];
+        box.innerHTML = `<b>Modell:</b> ${m.title} (${m.proto.toUpperCase()}) • <b>SN:</b> <code>${document.getElementById("serialInput").value}</code>`;
+      } else if (kind === "tutorial") {
+        const box = document.getElementById("taskInfoBox");
+        box.classList.toggle("open");
+        box.innerHTML = `<b>Schnellstart:</b> Oben rechts auf Bluetooth tippen, verbinden, dann für erweiterte Optionen auf die Nachrichtenblase tippen.`;
+      } else if (kind === "records") {
+        const box = document.getElementById("recordsInfoBox");
+        box.classList.toggle("open");
+        box.innerHTML = `<b>Aktuelle Fahrt:</b> Realtime-Speed <b>${document.getElementById("rtSpeed").textContent} km/h</b> • Spannung <b>${document.getElementById("rtVolt").textContent}</b>`;
+      }
+    }
+
+    function setTab(btn, tabName) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (tabName !== "device") {
+        showSheet(`<b>${btn.querySelector("span").textContent}</b><br>Standard-Ansicht aktiv.`);
+      } else {
+        document.getElementById("dynamicSheetCard").style.display = "none";
+      }
+    }
+
+    async function togglePowerLock() {
+      isLocked = !isLocked;
+      const pill = document.getElementById("powerPill");
+      const label = document.getElementById("powerLabel");
+      pill.classList.toggle("locked", isLocked);
+      label.textContent = isLocked ? "<< Locked" : "Power off >>";
+      await lockScooter(isLocked);
+    }
+
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString("de-DE");
+      box.innerHTML += `[${time}] ${msg}<br>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function onModelChange() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      document.getElementById("serialInput").value = m.magicSn;
+      loadSavedBackup();
+      updateHeroDisplay();
+    }
+
+    function applyRegionPreset(type) {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      if (type === "magic") {
+        document.getElementById("serialInput").value = m.magicSn;
+        document.getElementById("speedLimitInput").value = 45;
+        document.getElementById("cruiseSelect").value = "1";
+      } else if (type === "global") {
+        document.getElementById("serialInput").value = m.globalSn;
+        document.getElementById("speedLimitInput").value = 25;
+      } else if (type === "de") {
+        document.getElementById("serialInput").value = m.deSn;
+        document.getElementById("speedLimitInput").value = 20;
+        document.getElementById("cruiseSelect").value = "0";
+        document.getElementById("tailLightSelect").value = "2";
+      }
+      updateHeroDisplay();
+      log(`Preset <b>${type.toUpperCase()}</b> gesetzt: ${document.getElementById("serialInput").value}`);
+    }
+
+    function saveBackupManual() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const val = document.getElementById("backupSerialInput").value.trim();
+      if (val.length === 14) {
+        localStorage.setItem(`sn_backup_${modelKey}`, val);
+        document.getElementById("rtBackup").textContent = "Gesichert";
+        log(`💾 Backup-SN gespeichert: <b>${val}</b>`);
+      }
+    }
+
+    function loadSavedBackup() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const saved = localStorage.getItem(`sn_backup_${modelKey}`) || "";
+      document.getElementById("backupSerialInput").value = saved;
+      document.getElementById("rtBackup").textContent = saved.length === 14 ? "Gesichert" : "Auto";
+    }
+
+    function restoreBackupSn() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const backup = document.getElementById("backupSerialInput").value.trim() || localStorage.getItem(`sn_backup_${modelKey}`) || "";
+      if (backup.length === 14) {
+        document.getElementById("serialInput").value = backup;
+        document.getElementById("speedLimitInput").value = 20;
+        updateHeroDisplay();
+        log(`Original-SN geladen: <b>${backup}</b>`);
+      } else {
+        applyRegionPreset("de");
+        log("⚠️ Kein Backup gespeichert – DE-SN gewählt.");
+      }
+    }
+
+    function buildPacket(proto, src, dst, cmd, reg, payloadBytes) {
+      const header = proto === "xiaomi" ? [0x55, 0xAA] : [0x5A, 0xA5];
+      const len = payloadBytes.length;
+      const body = [len, src, dst, cmd, reg, ...payloadBytes];
+      let sum = 0;
+      for (let i = 0; i < body.length; i++) sum += body[i];
+      const crc = (~sum) & 0xFFFF;
+      return new Uint8Array([...header, ...body, crc & 0xFF, (crc >> 8) & 0xFF]);
+    }
+
+    async function sendPacket(packet, waitReg = null, timeoutMs = 900) {
+      if (!txChar) {
+        log("⚠️ Nicht per BLE verbunden!");
+        return null;
+      }
+      const hex = Array.from(packet).map(b => b.toString(16).padStart(2, "0")).join(" ");
+      log(`TX → <code>${hex}</code>`);
+
+      let promise = null;
+      if (waitReg !== null) {
+        promise = new Promise(resolve => {
+          const timer = setTimeout(() => {
+            delete pendingResolvers[waitReg];
+            resolve(null);
+          }, timeoutMs);
+          pendingResolvers[waitReg] = (data) => {
+            clearTimeout(timer);
+            resolve(data);
+          };
+        });
+      }
+
+      for (let i = 0; i < packet.length; i += 20) {
+        const chunk = packet.slice(i, i + 20);
+        if (txChar.properties.writeWithoutResponse) {
+          await txChar.writeValueWithoutResponse(chunk);
+        } else {
+          await txChar.writeValue(chunk);
+        }
+      }
+      return promise;
+    }
+
+    function handleBleNotification(event) {
+      const bytes = new Uint8Array(event.target.value.buffer);
+      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join(" ");
+      log(`RX ← <code>${hex}</code>`);
+
+      if (bytes.length >= 9 && ((bytes[0] === 0x5A && bytes[1] === 0xA5) || (bytes[0] === 0x55 && bytes[1] === 0xAA))) {
+        const len = bytes[2];
+        const reg = bytes[6];
+        const payload = bytes.slice(7, 7 + len);
+        if (pendingResolvers[reg]) {
+          const fn = pendingResolvers[reg];
+          delete pendingResolvers[reg];
+          fn(payload);
+        }
+      }
+    }
+
+    async function connectScooter() {
+      if (!navigator.bluetooth) {
+        alert("Web Bluetooth ist in diesem Browser nicht verfügbar. Nutze auf dem iPhone Bluefy oder WebBLE (auf Android/PC Chrome/Edge).");
+        return;
+      }
+
+      try {
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          await pollTelemetry(true);
+          return;
+        }
+
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [
+            { namePrefix: "NB" },
+            { namePrefix: "Ninebot" },
+            { namePrefix: "MIScooter" },
+            { namePrefix: "Mi Electric" },
+            { services: [NUS_SERVICE] }
+          ],
+          optionalServices: [NUS_SERVICE]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          document.getElementById("bleDot").classList.remove("connected");
+          log("🔌 Verbindung getrennt.");
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        txChar = await service.getCharacteristic(NUS_TX_CHAR);
+        rxChar = await service.getCharacteristic(NUS_RX_CHAR);
+
+        await rxChar.startNotifications();
+        rxChar.addEventListener("characteristicvaluechanged", handleBleNotification);
+
+        document.getElementById("bleDot").classList.add("connected");
+        log(`✅ Verbunden mit <b>${bleDevice.name || "Scooter"}</b>`);
+        await pollTelemetry(true);
+      } catch (err) {
+        log(`❌ Fehler: ${err.message}`);
+      }
+    }
+
+    async function pollTelemetry(autoSaveFirstSn = false) {
+      if (!txChar) return;
+      const modelKey = document.getElementById("modelSelect").value;
+      const m = MODELS[modelKey];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+
+      const snBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0x10, [0x0E]), 0x10);
+      if (snBytes && snBytes.length >= 14) {
+        const snStr = new TextDecoder().decode(snBytes.slice(0, 14));
+        if (autoSaveFirstSn && !localStorage.getItem(`sn_backup_${modelKey}`)) {
+          localStorage.setItem(`sn_backup_${modelKey}`, snStr);
+          document.getElementById("backupSerialInput").value = snStr;
+          document.getElementById("rtBackup").textContent = "Gesichert";
+          log(`💾 Original-SN gesichert: <b>${snStr}</b>`);
+        }
+      }
+
+      const fwBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0x1A, [0x02]), 0x1A);
+      if (fwBytes && fwBytes.length >= 2) {
+        document.getElementById("rtFw").textContent = `DRV ${fwBytes[1]}.${fwBytes[0].toString(16).padStart(2, "0")}`;
+      }
+
+      const statBytes = await sendPacket(buildPacket(m.proto, src, dst, 0x01, 0xB0, [0x20]), 0xB0);
+      if (statBytes && statBytes.length >= 26) {
+        const view = new DataView(statBytes.buffer, statBytes.byteOffset, statBytes.byteLength);
+        const errCode = view.getUint16(0, true);
+        const speedKmh = (view.getInt16(10, true) / 1000).toFixed(1);
+        const tempC = (view.getInt16(22, true) / 10).toFixed(1);
+        const volt = view.getUint16(24, true) / 100;
+
+        document.getElementById("rtSpeed").textContent = speedKmh;
+        document.getElementById("rtTemp").textContent = `${tempC} °C`;
+        document.getElementById("rtVolt").textContent = `${volt.toFixed(1)} V`;
+        document.getElementById("rtErr").textContent = errCode === 0 ? "0 (OK)" : `Err ${errCode}`;
+
+        const pct = Math.max(0, Math.min(100, Math.round(((volt - 31.0) / 11.0) * 100)));
+        const estRange = Math.max(1, Math.round((pct / 100) * 50));
+        document.getElementById("heroPct").textContent = pct;
+        document.getElementById("heroBarFill").style.width = `${pct}%`;
+        document.getElementById("heroRange").textContent = `Range ${estRange} km`;
+      }
+    }
+
+    async function writeSerialAndUnlock() {
+      const sn = document.getElementById("serialInput").value.trim();
+      if (sn.length !== 14) {
+        alert("Seriennummer muss exakt 14 Zeichen lang sein!");
+        return;
+      }
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+      const maxSpeed = Math.min(65, Math.max(6, parseInt(document.getElementById("speedLimitInput").value) || 45));
+
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x70, [0x01, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x10, Array.from(new TextEncoder().encode(sn))), 0x10);
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [maxSpeed, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0xF2, [maxSpeed, 0x00]));
+
+      log(`⚡ SN <b>${sn}</b> & Limit <b>${maxSpeed} km/h</b> geschrieben!`);
+      await applyExtraSettings();
+      await rebootScooter();
+    }
+
+    async function applyExtraSettings() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+      const cruise = parseInt(document.getElementById("cruiseSelect").value);
+      const tailLight = parseInt(document.getElementById("tailLightSelect").value);
+      const kers = parseInt(document.getElementById("kersSelect").value);
+      const maxSpeed = Math.min(65, Math.max(6, parseInt(document.getElementById("speedLimitInput").value) || 45));
+
+      updateHeroDisplay();
+      if (!txChar) {
+        log("ℹ️ Lokale Werte aktualisiert.");
+        return;
+      }
+
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7C, [cruise, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7D, [tailLight, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7B, [kers, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [maxSpeed, 0x00]));
+      log(`✅ Settings gesendet (Limit ${maxSpeed} km/h).`);
+    }
+
+    async function triggerPoliceMode() {
+      const modelKey = document.getElementById("modelSelect").value;
+      const m = MODELS[modelKey];
+      const backup = document.getElementById("backupSerialInput").value.trim() || localStorage.getItem(`sn_backup_${modelKey}`) || m.deSn;
+
+      document.getElementById("serialInput").value = backup;
+      document.getElementById("speedLimitInput").value = 20;
+      document.getElementById("cruiseSelect").value = "0";
+      document.getElementById("tailLightSelect").value = "2";
+      updateHeroDisplay();
+
+      log(`🚨 <b>POLICE / STEALTH:</b> Stelle <b>${backup}</b> + 20 km/h DE her...`);
+
+      if (!txChar) {
+        alert("Nicht per BLE verbunden – Werte wurden auf 20 km/h DE gesetzt.");
+        return;
+      }
+
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      const dst = 0x20;
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x10, Array.from(new TextEncoder().encode(backup))));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x72, [20, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0xF2, [20, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7C, [0x00, 0x00]));
+      await sendPacket(buildPacket(m.proto, src, dst, 0x03, 0x7D, [0x02, 0x00]));
+      await rebootScooter();
+      log(`✅ <b>FERTIG! Scooter läuft wieder auf 20 km/h DE.</b>`);
+    }
+
+    async function rebootScooter() {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      await sendPacket(buildPacket(m.proto, src, 0x20, 0x03, 0x78, [0x01, 0x00]));
+      log("🔄 Soft-Reboot gesendet.");
+    }
+
+    async function lockScooter(lock) {
+      const m = MODELS[document.getElementById("modelSelect").value];
+      const src = m.proto === "xiaomi" ? 0x21 : 0x3E;
+      await sendPacket(buildPacket(m.proto, src, 0x20, 0x03, lock ? 0x70 : 0x71, [0x01, 0x00]));
+      log(lock ? "🔒 Lock gesendet." : "🔓 Unlock gesendet.");
+    }
+
+    function toggleAutoPoll() {
+      const btn = document.getElementById("btnAutoPoll");
+      if (autoPollTimer) {
+        clearInterval(autoPollTimer);
+        autoPollTimer = null;
+        btn.textContent = "▶️ Live-Speed Start";
+      } else {
+        autoPollTimer = setInterval(() => pollTelemetry(false), 1200);
+        btn.textContent = "⏸️ Stream Stop";
+      }
+    }
+
+    onModelChange();
+  </script>
+</body>
+</html>
